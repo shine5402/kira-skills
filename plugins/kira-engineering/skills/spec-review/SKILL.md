@@ -11,7 +11,7 @@ Three-axis review of the diff between `HEAD` and a fixed point the user supplies
 
 The axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
 
-The issue tracker should have been provided to you. If `docs/agents/issue-tracker.md` is missing, tell the user to run `/setup-matt-pocock-skills`.
+Use the issue tracker guidance named in the repo instructions, or check `docs/agents/issue-tracker.md`. If neither provides a tracker, ask where the work is tracked.
 
 ## Process
 
@@ -27,7 +27,7 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 Look for the originating spec, in this order:
 
-1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.) — fetch via the workflow in `docs/agents/issue-tracker.md`.
+1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.) — fetch via the repo’s tracker workflow.
 2. A path the user passed as an argument.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
@@ -73,7 +73,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 **Docs sub-agent prompt** — include:
 
 - The diff command and commit list.
-- The brief: "Call the Skill tool with `writing-for-agents` — its rules are the standard for this axis. Review only the prose in the diff: skills, `AGENTS.md` / `CLAUDE.md`, ADRs, docs under `docs/`, agent memories, code comments, and the PR body. Report (a) lines that restate what the code, the config, or the model's own knowledge already carries; (b) amendment shapes — 'previously X, now Y', a correction sitting beside the claim it corrects, a changelog — which should be rewritten to the document's current shape; (c) constraints written as bare imperatives where a decision and its reason would travel further, and rules generalised from a single incident. Your remedies are cut, rewrite, and move behind a pointer. Propose an addition only where an omission actively misleads: name the wrong action a reader would take, give the shortest wording that fixes it, and never supply a reason that isn't already recorded somewhere. Under 400 words."
+- The brief: "Consult the `writing-for-agents` skill — its rules are the standard for this axis. Review only the prose in the diff: skills, `AGENTS.md` / `CLAUDE.md`, ADRs, docs under `docs/`, agent memories, code comments, and the PR body. Report (a) lines that restate what the code, the config, or the model's own knowledge already carries; (b) amendment shapes — 'previously X, now Y', a correction sitting beside the claim it corrects, a changelog — which should be rewritten to the document's current shape; (c) constraints written as bare imperatives where a decision and its reason would travel further, and rules generalised from a single incident. Your remedies are cut, rewrite, and move behind a pointer. Propose an addition only where an omission actively misleads: name the wrong action a reader would take, give the shortest wording that fixes it, and never supply a reason that isn't already recorded somewhere. Under 400 words."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report. If the diff touches no prose, skip the Docs sub-agent and note that too.
 
