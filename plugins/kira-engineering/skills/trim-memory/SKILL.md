@@ -4,9 +4,7 @@ description: Trim memory hard and aggressively, so the agent doesn't get misled 
 disable-model-invocation: true
 ---
 
-# Trim the agent’s memory
-
-For Codex-generated memories, diagnose what is stale and use the host’s memory controls for changes. The file-by-file steps below apply to a user-maintained memory store such as Claude Code’s auto-memory when the user asks to trim that store.
+# Aggressively trim the auto-memory.
 
 Memory is precious, unversioned, unreviewed space loaded blind into every session — and a stale entry can silently override correct repo guidance (this has burned us a lot). Durable, shareable knowledge belongs in the repo (code, docs, ADR, issue, PR), not here. So bias hard toward deletion.
 

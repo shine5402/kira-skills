@@ -6,11 +6,11 @@ disable-model-invocation: true
 
 Implement the work described by the user in the spec or tickets.
 
-Consult the `tdd` skill where possible, at pre-agreed seams.
+Use the Skill tool with "tdd" where possible, at pre-agreed seams.
 
-Run typechecking and focused tests as you work. Follow the repository’s guidance for final verification.
+Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-Once done, consult the `spec-review` skill.
+Once done, use the Skill tool with "spec-review".
 
 Also use an additional review subagent to compare your implementation against the design prototype
 (e.g. from DesignSync) the user has provided.

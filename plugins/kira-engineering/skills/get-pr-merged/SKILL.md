@@ -7,7 +7,7 @@ disable-model-invocation: true
 Take the draft PR you opened and get it merged:
 
 1. Mark it as ready for review.
-2. Take it through the second-opinion gate: consult the `second-opinion-review` skill.
+2. Take it through the second-opinion gate: use the Skill tool with "second-opinion-review".
 3. Confirm CI is green, then merge.
 
 Please review if your PR will automatically close related tickets (if any), and react accordingly.
