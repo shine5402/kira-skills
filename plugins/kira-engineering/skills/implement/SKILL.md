@@ -6,11 +6,11 @@ disable-model-invocation: true
 
 Implement the work described by the user in the spec or tickets.
 
-Use the Skill tool with "tdd" where possible, at pre-agreed seams.
+Consult the `tdd` skill where possible, at pre-agreed seams.
 
-Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+Run typechecking and focused tests as you work. Follow the repository’s guidance for final verification.
 
-Once done, use the Skill tool with "spec-review".
+Once done, consult the `spec-review` skill.
 
 Commit your work to the current branch.
 

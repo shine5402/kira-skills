@@ -27,4 +27,4 @@ Finding _facts_ is your job, never the user's. When a frontier question needs a 
 
 The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
 
-Ask in your reply text — never through the AskUserQuestion tool. Its forced-choice options compress answers that need nuance.
+Use open-ended questions for decisions that need nuance.

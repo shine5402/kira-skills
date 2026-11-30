@@ -1,14 +1,16 @@
 # kira-skills
 
-The set of Claude Code skills I carry across every repo I work in, packaged as plugins so I never have to assemble it by hand again.
+The set of Claude Code and Codex skills I carry across every repo I work in, packaged as plugins so I never have to assemble it by hand again.
 
 Most of these started as [Matt Pocock's skills](https://github.com/mattpocock/skills), with my own changes applied — some heavily rewritten, some copied as-is. I use a fraction of what that repo offers, so this is a deliberate subset rather than a mirror: the ones that actually earn their place in my workflow. A few are mine, written for one project and kept because they turned out to travel.
 
 It's public because some of it may be useful to colleagues and friends. It's shaped around how I work, so treat it as a starting point rather than a standard.
 
-Everything here targets the Claude Code harness: the skill format, the plugin and marketplace manifests, and the hook event names are all its own. Another harness would need these adapted, not just copied.
+Claude Code and Codex share the skill files and Copilot hook scripts. Each uses its own marketplace manifest.
 
 ## Install
+
+### Claude Code
 
 ```bash
 claude plugin marketplace add shine5402/kira-skills
@@ -28,7 +30,18 @@ claude plugin install kira@kira-skills
 
 Skills are invoked under the name of the plugin that provides them — `/kira:spec-review` from `kira`, `/kira-engineering:spec-review` from the longer name.
 
-No plugin declares a `version`, so updates follow the repository's commits — `claude plugin update` picks up whatever has landed on the default branch.
+Claude Code plugin manifests omit `version`, so updates follow the repository's commits — `claude plugin update` picks up whatever has landed on the default branch.
+
+### Codex
+
+Add the GitHub marketplace and install the workflow plugin.
+
+```bash
+codex plugin marketplace add shine5402/kira-skills
+codex plugin add kira-engineering@kira-skills
+```
+
+Add `kira-copilot-review@kira-skills` for the Copilot review skill. For the optional shell hooks, also install `kira-copilot-review-hooks@kira-skills` and review the hook definitions in Codex with `/hooks`. Restart the desktop app if the marketplace is missing from the Plugins tab, then start a new chat and select the skill with `$`. The Codex marketplace uses `kira-engineering` as the workflow plugin name.
 
 ## What's inside
 
@@ -78,7 +91,7 @@ No plugin declares a `version`, so updates follow the repository's commits — `
 
 ## Hooks
 
-Three `PreToolUse` hooks in `kira-copilot-review-hooks`, all advisory except the first, all concerned with Copilot as a PR reviewer:
+The optional `kira-copilot-review-hooks` plugin registers three `PreToolUse` hooks for Copilot pull request reviews.
 
 - `block-copilot-mention` — blocks `@copilot` in free text, which posts under your identity and starts a coding session on your account instead of requesting a review
 - `hint-copilot-review-check` — `gh pr view --json reviewRequests` hides bot reviewers, so `[]` doesn't mean Copilot is absent
@@ -87,7 +100,8 @@ Three `PreToolUse` hooks in `kira-copilot-review-hooks`, all advisory except the
 ## Layout
 
 ```
-.claude-plugin/         the `kira` alias's own manifest, and the marketplace
+.agents/plugins/        Codex marketplace
+.claude-plugin/         Claude Code marketplace and `kira` alias
 plugins/
   kira-engineering/
   kira-copilot-review/
@@ -98,13 +112,13 @@ Each skill and hook script has exactly one home, under `plugins/`. The `kira` al
 
 ## Cross-references
 
-Skills name each other plainly, by the `name` in the target's frontmatter — `Use the Skill tool with "tdd"` — never with a plugin prefix. The prefix is `kira:` or `kira-engineering:` depending on which plugin a repo installed, and a harness without plugin namespacing (opencode, where these are symlinked) has none at all, so a prefixed call either misses or sends the agent hunting for the plugin that owns it.
+Skills refer to one another by the frontmatter `name`, for example `Consult the tdd skill`. Keep Claude Code's `disable-model-invocation: true` and Codex's `agents/openai.yaml` policy in sync for explicitly invoked skills.
 
 Keep names clear of Claude Code's bundled skills (`code-review`, `simplify`, `security-review`, …): a shared name turns a plain cross-reference into a guess between two skills.
 
 ## Setup
 
-Several skills — `wayfinder`, `triage`, `to-tickets`, `to-spec`, `implement-spec`, `spec-review`, and `pr` — read per-repo configuration that isn't part of this plugin: `docs/agents/issue-tracker.md`, `CONTEXT.md`, and `docs/adr/`. Run `setup-matt-pocock-skills` from [upstream](https://github.com/mattpocock/skills) once per repo to scaffold it. Note that upstream v1.3 renamed the domain doc to `GLOSSARY.md`; this set still reads `CONTEXT.md`, so if the scaffolder writes `GLOSSARY.md`, rename it back — `git mv GLOSSARY.md CONTEXT.md` (and likewise `GLOSSARY-MAP.md` → `CONTEXT-MAP.md`).
+Several skills — `wayfinder`, `triage`, `to-tickets`, `to-spec`, `implement-spec`, `spec-review`, and `pr` — read per-repo tracker configuration, `CONTEXT.md`, and `docs/adr/`. Use the tracker guidance named by the repo's `AGENTS.md` when it provides an alternative. To scaffold the default tracker layout under `docs/agents/`, run `setup-matt-pocock-skills` from [upstream](https://github.com/mattpocock/skills) once per repo to scaffold it. Note that upstream v1.3 renamed the domain doc to `GLOSSARY.md`; this set still reads `CONTEXT.md`, so if the scaffolder writes `GLOSSARY.md`, rename it back — `git mv GLOSSARY.md CONTEXT.md` (and likewise `GLOSSARY-MAP.md` → `CONTEXT-MAP.md`).
 
 ## License
 

@@ -1,0 +1,44 @@
+{
+  "name": "kira-skills",
+  "interface": {
+    "displayName": "Kira Skills"
+  },
+  "plugins": [
+    {
+      "name": "kira-copilot-review",
+      "source": {
+        "source": "local",
+        "path": "./plugins/kira-copilot-review"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "kira-copilot-review-hooks",
+      "source": {
+        "source": "local",
+        "path": "./plugins/kira-copilot-review-hooks"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "kira-engineering",
+      "source": {
+        "source": "local",
+        "path": "./plugins/kira-engineering"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
