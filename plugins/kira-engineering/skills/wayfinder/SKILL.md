@@ -25,7 +25,7 @@ The map is a single issue on this repo's issue tracker, labelled `wayfinder:map`
 
 The map is an **index**, not a store. It lists the decisions made and points at the tickets that hold their detail; a decision lives in exactly one place — its ticket — so the map never restates it, only gists it and links.
 
-**Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** Consult the tracker guidance named in the repo instructions or under `docs/agents/` for this repo’s wayfinding operations. Default to the local Markdown tracker when the repo has no tracker guidance.
+**Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them. If no tracker has been provided, default to the local-markdown tracker.
 
 ### The map body
 
@@ -83,9 +83,9 @@ The answer isn't part of the body — it's recorded on resolution (see [Work thr
 
 Four types are decision tickets. Each is either **HITL** — human in the loop, worked _with_ a human who speaks for themselves — or **AFK**, driven by the agent alone. A HITL ticket only resolves through that live exchange; the agent never stands in for the human's side of it (a grilling agent that answers its own questions has broken this).
 
-- **Research** (AFK): Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved by a subagent that consults the `research` skill. Use when knowledge outside the current working directory is required.
-- **Prototype** (HITL): Raise the fidelity of the discussion by making a cheap, rough, concrete artifact to react to — an outline, a rough take, a stub, or UI/logic code — by consulting the `prototype` skill. Links the prototype as an asset. Use when "how should it look" or "how should it behave" is the key question.
-- **Grilling** (HITL): Conversation. The default case. Always consult the `grilling` and `domain-modeling` skills.
+- **Research** (AFK): Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved by a subagent that calls the Skill tool with "research". Use when knowledge outside the current working directory is required.
+- **Prototype** (HITL): Raise the fidelity of the discussion by making a cheap, rough, concrete artifact to react to — an outline, a rough take, a stub, or UI/logic code — by calling the Skill tool with "prototype". Links the prototype as an asset. Use when "how should it look" or "how should it behave" is the key question.
+- **Grilling** (HITL): Conversation. The default case. Always call the Skill tool twice, for "grilling" and "domain-modeling".
 - **Task** (HITL or AFK): Manual work that must happen before a _decision_ can be made — nothing to decide, prototype, or research, but the discussion is blocked until it's done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. A task _does_ rather than decides, and it earns its place by unblocking a decision; work that delivers the destination is a stage. The agent drives it alone where it can (AFK); otherwise it hands the human a precise checklist (HITL). Resolved when the work is done; the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later tickets depend on.
 
 The fifth type, **Stage**, is execution: work that lands part of the destination on an execution map. See [Stages](#stages).
@@ -99,7 +99,7 @@ A **stage** is a unit of execution: it lands part of the destination and leaves 
 After claiming a stage, gather what it stands on, as for any ticket: the resolutions of its blockers, the skills the `## Notes` block names, the code it touches. Then **assess** it — one of three outcomes:
 
 - **Not ready** — what's decided leaves gaps. Tell the user it isn't ready, and name the gaps.
-  - Gaps that are only conversation, and small enough to leave room in this session for the stage itself: grill them now — consult the `grilling` and `domain-modeling` skills — then assess again. Their answers travel into the spec or brief.
+  - Gaps that are only conversation, and small enough to leave room in this session for the stage itself: grill them now — call the Skill tool twice, for "grilling" and "domain-modeling" — then assess again. Their answers travel into the spec or brief.
   - Gaps that need research, a prototype or a task, or whose answer other tickets also wait on: file each as a decision ticket blocking the stage, so its answer earns a line in Decisions-so-far. Unassign the stage and stop; the user works those first and returns to it.
 - **Spec** — the stage is more than one slice: `/to-tickets` would cut it into several. It becomes a spec with its slices as sub-issues, implemented later through `implement-spec` or slice by slice. `/to-spec` and `/to-tickets` run only when the user invokes them. If they did for this session, run them, writing the spec over the stage's own body rather than into a new issue. Otherwise tell the user: "This should become a spec — invoke `/to-spec` and `/to-tickets` and I'll write it." A question the spec turns up becomes a new decision ticket blocking the stage.
 - **One-shot** — the stage is one slice. Ask the user: "I'd like to make this a `ready-for-agent` ticket and then implement it — what do you think?" On their yes, post an agent brief comment per [AGENT-BRIEF.md](../triage/AGENT-BRIEF.md), add the `ready-for-agent` label, and implement it in this session. A step only a human can do goes into the brief as a checklist item naming them.
@@ -145,11 +145,11 @@ Two modes. Either way, **never resolve more than one ticket per session** — wi
 
 User invokes with a loose idea.
 
-1. **Name the destination.** Consult the `grilling` and `domain-modeling` skills to pin down what this map is finding its way to — the spec, decision, or change, and with it the map's kind. The destination fixes the scope, so it's settled first.
+1. **Name the destination.** Call the Skill tool twice, for "grilling" and "domain-modeling", to pin down what this map is finding its way to — the spec, decision, or change, and with it the map's kind. The destination fixes the scope, so it's settled first.
 2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions, the first steps takeable now and, on an execution map, the stages the work lands in. Watch for **parts** that each need their own decisions and stages (see [Sub-maps](#sub-maps)). **If this surfaces no fog** — the way to the destination is already clear, the whole journey small enough for one session — you don't need a map. Stop and ask the user how they'd like to proceed.
 3. **Create the map** (label `wayfinder:map`): Destination and Notes filled in, Decisions-so-far empty, the fog sketched into **Not yet specified**. If the space splits into parts, this map is the umbrella: create one sub-map per part as its child, each with its Destination, Notes and fog, and list them in the umbrella's **Sub-maps** section.
 4. **Create the tickets you can specify now** as child issues of the map they serve — then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog — the **Not yet specified** section. A part too foggy to ticket keeps a sub-map with only **Not yet specified** filled in.
-5. **Fire the research subagents.** For each `research` ticket you just created, spin up a subagent that consults the `research` skill to resolve it in parallel, capturing its findings on a throwaway `research/<name>` branch with a context pointer from the ticket.
+5. **Fire the research subagents.** For each `research` ticket you just created, spin up a subagent that calls the Skill tool with "research" to resolve it in parallel, capturing its findings on a throwaway `research/<name>` branch with a context pointer from the ticket.
 6. Stop — charting is one session's work; it hand-resolves nothing.
 
 ### Work through the map
@@ -158,7 +158,7 @@ User invokes with a map (URL or number). A ticket is **optional** — without on
 
 1. Load the **map** — the low-res view, not every ticket body. For a sub-map, also load its umbrella's Destination and Notes.
 2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order; when the map's own frontier is empty and it has sub-maps, take the first frontier ticket of the highest-priority sub-map that has one. **Claim it**: assign it to yourself before any work.
-3. Resolve it — **zoom as needed**: fetch the full body of any related or closed ticket on demand; consult whichever skills the `## Notes` block names. A stage resolves through its [assessment](#assessing-a-stage). For a decision ticket, if in doubt, consult the `grilling` and `domain-modeling` skills.
+3. Resolve it — **zoom as needed**: fetch the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. A stage resolves through its [assessment](#assessing-a-stage). For a decision ticket, if in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
 4. Record the resolution. A decision ticket: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far. A stage stays open until its work merges (see [Stages](#stages)).
 5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket or sub-map. If the answer reveals a ticket — this one or another — sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
 
