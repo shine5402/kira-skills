@@ -15,9 +15,9 @@ Copilot doesn't re-review on push, so a request is a deliberate round every time
 
 ## Checking it's attached
 
-The timeline is the one positive check that holds: `gh api repos/<owner>/<repo>/issues/<PR#>/timeline` records a `review_requested` event naming `Copilot` (`type: Bot`) for every real request.
+The timeline is the one positive check that holds: `gh api repos/<owner>/<repo>/issues/<PR#>/timeline` records a `review_requested` event naming `Copilot` (`type: Bot`) for every real request. Read the events after it as well. A later `review_request_removed` naming Copilot means the request is gone and no review will run. A workflow that calls `gh pr edit --add-reviewer` near the same moment does this: gh reads the requested set, adds to it, and writes the whole set back (`union: false`), dropping a request made in between. When that happens, request again.
 
-The other two checks mislead. `gh pr view --json reviewRequests` goes through GraphQL, which hides bot reviewers and returns `[]` even when Copilot is requested. REST `gh api repos/<owner>/<repo>/pulls/<PR#> --jq '.requested_reviewers[].login'` drifts in time: empty before Copilot picks the PR up, empty again once the review is submitted, so `[]` can't tell "not yet" from "already done".
+The other two checks mislead. REST lists only users and teams as requested reviewers ([review requests](https://docs.github.com/en/rest/pulls/review-requests)), so `gh api repos/<owner>/<repo>/pulls/<PR#> --jq '.requested_reviewers[].login'` never shows Copilot. GraphQL does return bot reviewers (`Bot` is in the [`RequestedReviewer`](https://docs.github.com/en/graphql/reference/unions#requestedreviewer) union), but `gh pr view --json reviewRequests` asked it for them only from gh 2.87.0 on. Older gh returns `[]` even when Copilot is requested. And once Copilot submits its review it leaves the requested set, so an empty list cannot tell "not yet" from "already done" in any of these.
 
 ## Waiting for it to land
 
