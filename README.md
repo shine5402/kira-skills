@@ -91,11 +91,10 @@ Add `kira-copilot-review@kira-skills` for the Copilot review skill. For the opti
 
 ## Hooks
 
-Three `PreToolUse` hooks in `kira-copilot-review-hooks`, all advisory except the first, all concerned with Copilot as a PR reviewer:
+Two `PreToolUse` hooks in `kira-copilot-review-hooks`, both concerned with Copilot as a PR reviewer:
 
 - `block-copilot-mention` — blocks `@copilot` in free text, which posts under your identity and starts a coding session on your account instead of requesting a review
-- `hint-copilot-review-check` — `gh pr view --json reviewRequests` hides bot reviewers, so `[]` doesn't mean Copilot is absent
-- `hint-stale-gh` — warns when the installed `gh` is too old for `--add-reviewer @copilot`, which then exits 0 having requested nothing
+- `hint-stale-gh` — advisory: warns when the installed `gh` is too old for `--add-reviewer @copilot`, which then exits 0 having requested nothing
 
 ## Layout
 
