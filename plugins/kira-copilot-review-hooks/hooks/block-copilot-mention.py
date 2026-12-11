@@ -6,9 +6,8 @@ reply, or commit message does NOT request a Copilot code review — it posts und
 human user's identity and makes GitHub spawn a Copilot *agent coding session* on
 their account. That is not ours to initiate on the user's behalf.
 
-The legitimate way to (re-)request a Copilot review is the reviewer mechanism:
-  gh pr edit <PR#> --add-reviewer @copilot
-so `--add-reviewer`/`--reviewer @copilot` is allowed and stripped before the check.
+For a review request, see the copilot-review skill. Reviewer flags such as
+`--add-reviewer @copilot` are allowed and stripped before the mention check.
 Any other `@copilot` left in a gh command, or in a `git commit`/`git tag` message,
 is blocked.
 
@@ -70,8 +69,7 @@ if re.search(r"@copilot", stripped, re.IGNORECASE):
         "makes GitHub spawn a Copilot AGENT CODING SESSION on their account — which is\n"
         "not yours to initiate on their behalf.\n"
         "\n"
-        "To (re-)request a Copilot review, use the reviewer mechanism instead:\n"
-        "  gh pr edit <PR#> --add-reviewer @copilot\n"
+        "To request a Copilot review, use the API in the copilot-review skill.\n"
         "\n"
         "In any free text (PR/issue body, comments, commit messages), refer to it as\n"
         '"Copilot" in prose — never @-mention the bot.\n'
