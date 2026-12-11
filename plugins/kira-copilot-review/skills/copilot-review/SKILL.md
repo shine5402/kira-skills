@@ -3,21 +3,31 @@ name: copilot-review
 description: GitHub Copilot as a PR reviewer — requesting a round, checking whether it's attached, and telling when it has landed. Use when requesting a Copilot review, checking whether Copilot is on a PR, or waiting for its review.
 ---
 
-Copilot is one reviewer the second-opinion gate can use; the `second-opinion-review` skill decides when a round runs and how to engage what it finds. This skill is the GitHub mechanics, several of which fail silently.
+Use `second-opinion-review` to decide when to request a round and how to engage its findings. Use this skill to request and verify a Copilot round.
 
 ## Requesting
 
-Check whether the base branch already requests Copilot on its own: `gh api repos/<owner>/<repo>/rules/branches/<base> --jq '.[] | select(.type=="copilot_code_review")'`. A rule with `review_draft_pull_requests: false` requests a round when the PR is marked ready, and requesting by hand on top of it buys a second round.
+Check the PR's latest Copilot review and request history before starting a round. Check for automatic requests on the base branch with `gh api repos/<owner>/<repo>/rules/branches/<base> --jq '.[] | select(.type=="copilot_code_review")'`. A rule with `review_draft_pull_requests: false` can request a round when the PR is marked ready. Confirm whether it did before sending a manual request.
 
-Otherwise request it with `gh pr edit <PR#> --add-reviewer @copilot`. Nothing substitutes for that command when it looks like it isn't working. REST `POST /repos/<owner>/<repo>/pulls/<PR#>/requested_reviewers` returns 200 for this bot and registers nothing; `--add-reviewer copilot-swe-agent` returns the PR URL as if it worked, but that login is Copilot's coding agent, not the reviewer, and no review follows.
+When a manual round is needed, use the [versioned Copilot code-review endpoint](https://docs.github.com/en/rest/pulls/copilot-code-review#request-a-copilot-code-review-for-a-pull-request). Keep the HTTP status and response body visible when `gh api` exits nonzero.
 
-Copilot doesn't re-review on push, so a request is a deliberate round every time.
+```bash
+gh api --include --method POST \
+  -H 'Accept: application/vnd.github+json' \
+  -H 'X-GitHub-Api-Version: 2026-03-10' \
+  "repos/${owner}/${repo}/pulls/${pr}/copilot-code-review"
+```
 
-## Checking it's attached
+- **201** with `state: PENDING` confirms the request was created. Keep its `node_id`.
+- **409** confirms an existing pending request. Follow that round.
+- **422** with `failure_reason: NO_QUOTA_REMAINING` means GitHub declined the request because the requester has no review quota. Report it immediately and apply the user's current instruction or recorded preference for exhausted Copilot quota. When neither applies, ask the user how to proceed. The [2026-03-10 OpenAPI schema](https://github.com/github/rest-api-description/blob/main/descriptions/api.github.com/api.github.com.2026-03-10.json) documents the exact value under `copilot-code-review-request-denied`.
+- For other errors, report the status and any `failure_reason`. If the response was lost or ambiguous, check the request history and reviews before considering another POST. A POST can start a new round after the previous round has completed.
 
-The timeline is the one positive check that holds: `gh api repos/<owner>/<repo>/issues/<PR#>/timeline` records a `review_requested` event naming `Copilot` (`type: Bot`) for every real request. Read the events after it as well. A later `review_request_removed` naming Copilot means the request is gone and no review will run. A workflow that calls `gh pr edit --add-reviewer` near the same moment does this: gh reads the requested set, adds to it, and writes the whole set back (`union: false`), dropping a request made in between. When that happens, request again.
+## Checking the round
 
-The other two checks mislead. REST lists only users and teams as requested reviewers ([review requests](https://docs.github.com/en/rest/pulls/review-requests)), so `gh api repos/<owner>/<repo>/pulls/<PR#> --jq '.requested_reviewers[].login'` never shows Copilot. GraphQL does return bot reviewers (`Bot` is in the [`RequestedReviewer`](https://docs.github.com/en/graphql/reference/unions#requestedreviewer) union), but `gh pr view --json reviewRequests` asked it for them only from gh 2.87.0 on. Older gh returns `[]` even when Copilot is requested. And once Copilot submits its review it leaves the requested set, so an empty list cannot tell "not yet" from "already done" in any of these.
+Read the current bot review requests and submitted reviews. Use `gh api repos/<owner>/<repo>/issues/<PR#>/timeline --paginate` for request and removal events. Read later events before treating a historical request as pending.
+
+`gh pr view --json reviewRequests` includes bot reviewers starting with gh 2.87.0. GitHub's [generic REST requested-reviewers endpoint](https://docs.github.com/en/rest/pulls/review-requests) lists users and teams. An empty request list can also mean the reviewer already submitted, so check the reviews before sending a new request.
 
 ## Waiting for it to land
 
