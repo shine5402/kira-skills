@@ -14,4 +14,4 @@ Once done, use the Skill tool with "spec-review".
 
 Commit your work to the current branch.
 
-Open a pr (draft, if not otherwise agreed) after finishing the work, and watch for ci if applicable.
+Open a pr after finishing the work, and watch for ci if applicable.
